@@ -12,6 +12,9 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
+      - name: Add msbuild to PATH
+        uses: microsoft/setup-msbuild@v2
+
       - name: Build OpenTween
         shell: pwsh
         run: |
