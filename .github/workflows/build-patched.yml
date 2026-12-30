@@ -1,0 +1,32 @@
+
+name: Build patched OpenTween
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-2022
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Build OpenTween
+        shell: pwsh
+        run: |
+          msbuild .\OpenTween.sln /p:Configuration=Release /t:restore,build
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+
+      - name: Create ZIP
+        shell: pwsh
+        run: |
+          .\tools\build-zip-archive.ps1 -BinDir .\OpenTween\bin\Release\net48\ -DestPath .\OpenTween_patched.zip
+
+      - name: Upload ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenTween-patched
+          path: OpenTween_patched.zip
